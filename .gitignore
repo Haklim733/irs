@@ -93,3 +93,7 @@ Thumbs.db
 *.docx
 *.doc
 *.csv
+*.db
+
+# ---- SST ----
+.sst/
