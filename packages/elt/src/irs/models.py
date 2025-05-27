@@ -245,7 +245,7 @@ class TableSchema:
                 else:
                     dtype = sql_type  # fallback
                 fields.append(SchemaField(name=name, data_type=dtype))
-        return fields  
+        self.fields = fields  
 
     @classmethod
     def _pyarrow_type_to_str(cls, pa_type):

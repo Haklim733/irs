@@ -1,5 +1,9 @@
+import logging
 from pathlib import Path
-from elt.src.irs.models import TableSchema, SchemaField
+from elt.src.irs.models import TableSchema, SchemaField, EngineType
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 def test_parse_ddl_schema_individual_zipcode():
     # Path to the DDL file
@@ -7,7 +11,8 @@ def test_parse_ddl_schema_individual_zipcode():
     # Create a TableSchema instance (dummy fields, we just want the method)
     schema = TableSchema(name="test", fields=[])
     # Parse the DDL
-    fields = schema.parse_ddl_schema(str(ddl_path))
+    schema.parse_ddl_schema(str(ddl_path))
+    logger.info(schema.to_pyarrow_schema())
     # Check that some expected fields are present and have correct types
     expected_fields = {
         "STATEFIPS": "VARCHAR",
@@ -17,6 +22,5 @@ def test_parse_ddl_schema_individual_zipcode():
         "A00100": "DOUBLE"
     }
     for name, dtype in expected_fields.items():
-        assert any(f.name == name and f.data_type == dtype for f in fields), f"Missing or incorrect field: {name} ({dtype})"
+        assert any(f.name == name and f.data_type == dtype for f in schema.fields), f"Missing or incorrect field: {name} ({dtype})"
 
-    print(schema.schema(EngineType.PYARROW))
