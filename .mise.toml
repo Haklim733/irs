@@ -1,0 +1,9 @@
+[env]
+_.file = ".env"
+_.python.venv = { path = "packages/elt/.venv" }
+
+[tools]
+pulumi = "latest"
+bun = "latest"
+uv = 'latest'
+node = "22"
