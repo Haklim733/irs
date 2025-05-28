@@ -94,6 +94,9 @@ Thumbs.db
 *.doc
 *.csv
 *.db
+*.db.wal
+*.shp
+*.shx
 
 # ---- SST ----
 .sst/

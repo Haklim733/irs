@@ -89,15 +89,13 @@ class TableSchema:
         self.foreign_keys = foreign_keys or {}
         self.comment = comment
         
-        # If primary_key is not explicitly provided, check fields for primary_key=True
-        if not self.primary_key:
-            self.primary_key = [field.name for field in fields if field.primary_key]
-        
         if not self.fields:
             self.parse_ddl_schema(ddl_path)
         
-        # Extract foreign key relationships from fields if not explicitly provided
-        for field in fields:
+        if not self.primary_key:
+            self.primary_key = [field.name for field in self.fields if field.primary_key]
+        
+        for field in self.fields:
             if field.foreign_key and field.name not in self.foreign_keys:
                 self.foreign_keys[field.name] = field.foreign_key
     

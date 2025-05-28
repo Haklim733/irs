@@ -1,7 +1,7 @@
 MODEL (
   name ind_zipcode,
-  kind SEED (
-    path '$root/seeds/22zpallagi.csv'
+  kind SOURCE (
+    table 'ind_zipcode'
   ),
   columns (
     statefips VARCHAR,
