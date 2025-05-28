@@ -15,11 +15,11 @@ def test_download_and_load_crosswalk(crosswalk_type):
         csv_path = tmp.name
 
     # Download the crosswalk
-    download_hud_crosswalk(state, year, csv_path, crosswalk_type=crosswalk_type)
+    download_hud_crosswalk(state=state, year=year, out_csv_path=csv_path, crosswalk_type=crosswalk_type)
     assert os.path.exists(csv_path), "CSV file should be created"
 
     # Load into DuckDB and check contents
-    con = load_crosswalk_to_duckdb(csv_path)
+    con = load_crosswalk_to_duckdb(table_name="crosswalk", csv_path=csv_path)
     # Check table exists and has rows
     result = con.execute("SELECT COUNT(*) FROM crosswalk").fetchone()
     assert result[0] > 0, f"Crosswalk table should have rows for {crosswalk_type}"

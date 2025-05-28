@@ -552,6 +552,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-dependency" },
     { name = "snakeviz" },
+    { name = "sqlmesh" },
 ]
 
 [package.metadata]
@@ -576,6 +577,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3.5" },
     { name = "pytest-dependency", specifier = ">=0.6.0" },
     { name = "snakeviz", specifier = ">=2.2.2" },
+    { name = "sqlmesh", extras = ["lsp"], specifier = ">=0.171.2" },
 ]
 
 [[package]]

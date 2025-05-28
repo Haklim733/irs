@@ -44,6 +44,7 @@ def create_table(
     table_name: Optional[str] = None,
     key: Optional[str] = None,
     recreate: Optional[bool] = False,
+    partition_col: Optional[str] = None
 ) -> bool:
     """
     Create the tables in AWS Glue using Iceberg format.
@@ -90,6 +91,8 @@ def create_table(
                     "history.expire.max-snapshot-age-ms": str(720 * 60 * 60 * 1000),  # 720 hours in ms
                     "history.expire.min-snapshots-to-keep": "5",
                 }
+                if partition_col:
+                    properties["partition"] = partition_col
 
                 logger.info(f"Creating table {namespace}.{table_name} with properties: {properties}") 
                 if recreate:

@@ -25,6 +25,7 @@ dev = [
     "pytest>=8.3.5",
     "pytest-dependency>=0.6.0",
     "snakeviz>=2.2.2",
+    "sqlmesh[lsp]>=0.171.2",
 ]
 
 [build-system]
