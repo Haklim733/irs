@@ -1,7 +1,8 @@
 CREATE TABLE individual_county (
     statefips VARCHAR,
     state VARCHAR,
-    zipcode VARCHAR,
+    countyfips VARCHAR,
+    countyname VARCHAR,
     agi_stub BIGINT,
     n1 DOUBLE,
     mars1 DOUBLE,

@@ -13,7 +13,16 @@ YEAR=2023
 # Create ind_county table in DuckDB
 uv run python -m src.irs.create_tables \
     --backend duckdb \
-    --table-name ind_county \
     --ddl ./ddl/individual_county.ddl \
+    --table-name individual_county \
     --duckdb-path db.db \
     --recreate
+
+# insert values
+uv run python -m src.irs.extract \
+    --backend duckdb \
+    --table-name individual_county \
+    --duckdb-path db.db \
+    --year $YEAR \
+    --data-type county \
+    --file-path ./assets/2022/22incyallagi.csv

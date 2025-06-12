@@ -52,7 +52,9 @@ def create_table_duckdb(
     logger.info(f"Resolved path: {path}")
     with open(ddl_path, "r") as ddl_file:
         ddl_sql = ddl_file.read()
+
     if recreate:
+        logger.info(f"Dropping table {table_name}")
         conn.execute(f"DROP TABLE IF EXISTS {table_name}")
     conn.execute(ddl_sql)
     conn.close()
