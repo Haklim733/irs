@@ -1,15 +1,10 @@
-import os
-import tempfile
 import pytest
 from irs.irs import download_irs_csv, IRSType, insert_csv_to_table
 
 def test_download_zipcode():
-    with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as tmp:
-        csv_path = tmp.name
-    download_irs_csv(2022, csv_path, IRSType.ZIPCODE)
-    assert os.path.exists(csv_path), "CSV file should be created"
+    table = download_irs_csv(2022, IRSType.ZIPCODE)
     con = insert_csv_to_table(
-        csv_path=csv_path,
+        table=table,
         table_name="zipcode_table",
         backend="duckdb"
     )
@@ -18,12 +13,9 @@ def test_download_zipcode():
     con.close()
 
 def test_download_county():
-    with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as tmp:
-        csv_path = tmp.name
-    download_irs_csv(2022, csv_path, IRSType.COUNTY)
-    assert os.path.exists(csv_path), "CSV file should be created"
+    table = download_irs_csv(2022, IRSType.COUNTY)
     con = insert_csv_to_table(
-        csv_path=csv_path,
+        table=table,
         table_name="county_table",
         backend="duckdb"
     )

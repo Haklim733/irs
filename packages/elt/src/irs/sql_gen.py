@@ -14,7 +14,7 @@ import sqlglot.expressions as exp
 from dataclasses import asdict
 from enum import Enum
 
-from bhsl.models import SchemaField, TableOptions, DUCKDB_TO_ICEBERG_MAPPING
+from irs.models import SchemaField, TableOptions, DUCKDB_TO_ICEBERG_MAPPING
 
 # Enum for SQL actions
 class SqlAction(Enum):

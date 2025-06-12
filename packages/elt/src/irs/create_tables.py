@@ -8,9 +8,11 @@ based on the predefined EOD schema.
 import argparse
 import logging
 import sys
-from typing import List, Tuple
+from pathlib import Path
+from typing import Optional
 
 import boto3
+import duckdb
 from irs.db import PyIceberg, CatalogType
 from irs.models import TableSchema
 
@@ -35,7 +37,28 @@ def assume_role(role_name: str, session_name="DataOpsSession") -> tuple[dict[str
     creds = response["Credentials"]
     return creds, account_id
 
-def create_table(
+def create_table_duckdb(
+    table_name: str,
+    ddl_path: str,
+    duckdb_path: Optional[str] = None,
+    recreate: Optional[bool] = False,
+    **kwargs
+) -> bool:
+    db_path = duckdb_path if duckdb_path else ":memory:"
+    conn = duckdb.connect(db_path)
+
+    logger.info(f"Creating table {table_name} in DuckDB")
+    path = Path(ddl_path).resolve()
+    logger.info(f"Resolved path: {path}")
+    with open(ddl_path, "r") as ddl_file:
+        ddl_sql = ddl_file.read()
+    if recreate:
+        conn.execute(f"DROP TABLE IF EXISTS {table_name}")
+    conn.execute(ddl_sql)
+    conn.close()
+    return True
+
+def create_table_pyiceberg(
     bucket: str,
     namespace: str,
     role_name: str,
@@ -125,23 +148,53 @@ def create_table(
     except Exception as e:
         logger.error(f"Error: {e}")
         return False
-    
+
+def create_table(
+    backend: str,
+    **kwargs
+) -> bool:
+    if backend == "duckdb":
+        return create_table_duckdb(**kwargs)
+    elif backend == "iceberg":
+        return create_table_pyiceberg(**kwargs)
+    else:
+        raise ValueError(f"Unknown backend: {backend}") 
 
 def main():
     """Main entry point with argument parsing"""
-    parser = argparse.ArgumentParser(description="Create EOD table in AWS Glue using Iceberg format")
-    parser.add_argument("--catalog-type", default=CatalogType.AWS_REST, type=CatalogType, help="type of catalog")
-    parser.add_argument("--namespace", default="stocks", help="AWS Glue database name (schema)")
-    parser.add_argument("--role-name", default="irs-DataOps", help="AWS Glue role name")
-    parser.add_argument("--table-name", default="ind_zipcode", required=False, help="Optional custom table name")
-    parser.add_argument("--bucket", required=True, help="S3 bucket name")
-    parser.add_argument("--key", required=False, help="S3 key path")
-    parser.add_argument("--recreate", action="store_true", required=False, help="set to True to recreate the table if it exists")
+    parser = argparse.ArgumentParser(description="Create table in DuckDB or AWS Glue using Iceberg format")
+
+    parser.add_argument("--backend", required=True, choices=["duckdb", "iceberg"], help="Backend/engine type: duckdb or iceberg")
+    parser.add_argument("--table-name", required=True, help="Provide a Table name")
     parser.add_argument("--ddl", required=True, help="Path to DDL file for table schema")
-    
+    parser.add_argument("--recreate", action="store_true", required=False, help="Set to True to recreate the table if it exists")
+
+    # DuckDB-specific arguments (conditionally required)
+    parser.add_argument("--duckdb-path", type=str, required=False, help="Path to DuckDB database (default: ':memory:')")
+
+    # Iceberg-specific arguments (conditionally required)
+    parser.add_argument("--bucket", required=False, help="S3 bucket name (Iceberg only)")
+    parser.add_argument("--key", required=False, help="S3 key path (Iceberg only)")
+    parser.add_argument("--catalog-type", type=str, help="Type of Iceberg catalog (required for Iceberg backend)")
+    parser.add_argument("--namespace", type=str, help="AWS Glue database name (schema, required for Iceberg backend)")
+    parser.add_argument("--role-name", type=str, help="AWS Glue role name (required for Iceberg backend)")
+
     args = parser.parse_args()
- 
+
+    # Custom validation for Iceberg backend
+    if args.backend == "iceberg":
+        missing = []
+        if not args.catalog_type:
+            missing.append("--catalog-type")
+        if not args.namespace:
+            missing.append("--namespace")
+        if not args.role_name:
+            missing.append("--role-name")
+        if missing:
+            parser.error(f"When --backend=iceberg, the following arguments are required: {', '.join(missing)}")
+
     success = create_table(
+        backend=args.backend,
         namespace=args.namespace,
         table_name=args.table_name,
         ddl_path=args.ddl,
@@ -149,7 +202,8 @@ def main():
         catalog_type=args.catalog_type,
         bucket=args.bucket,
         key=args.key,
-        role_name=args.role_name
+        role_name=args.role_name,
+        duckdb_path=args.duckdb_path,
     )
     
     sys.exit(0 if success else 1)

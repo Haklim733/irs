@@ -15,9 +15,9 @@ from pyiceberg.table import Table
 from pyiceberg.partitioning import PartitionSpec, PartitionField
 import pyiceberg.transforms as transforms
 
-from bhsl.models import TableSchema, SchemaField, TableOptions
-from bhsl.file_reader import FileReader
-from bhsl.sql_gen import SqlGenerator, DataFormat, SqlAction
+from irs.models import TableSchema, SchemaField, TableOptions
+from irs.file_reader import FileReader
+from irs.sql_gen import SqlGenerator, DataFormat, SqlAction
 
 logger = logging.getLogger(__name__)
 

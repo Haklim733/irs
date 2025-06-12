@@ -163,5 +163,6 @@ CREATE TABLE individual_zipcode (
     n11902 DOUBLE,
     a11902 DOUBLE,
     n12000 DOUBLE,
-    a12000 DOUBLE
+    a12000 DOUBLE,
+    year SMALLINT
 );

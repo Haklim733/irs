@@ -9,5 +9,6 @@ CREATE TABLE hud_usps_county(
     state VARCHAR(2),
     county VARCHAR(3),
     countyname VARCHAR(64),
-    stpo_name VARCHAR(2)
+    stpo_name VARCHAR(2),
+    year SMALLINT
 );
