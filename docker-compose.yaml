@@ -1,0 +1,20 @@
+services:
+  llm:
+    build: ./packages/llm
+    ports:
+      - "8000:8000"
+    networks:
+      - irs_net
+    environment:
+      - MODEL_DIR=/app/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    volumes:
+      - ./packages/llm/src/:/app/src
+networks:
+  irs_net:
