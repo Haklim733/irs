@@ -1,20 +1,109 @@
 services:
-  llm:
-    build: ./packages/llm
+ llm:
+    build:
+      context: ./packages/llm
+      dockerfile: Dockerfile
+    container_name: llm-service
+    restart: unless-stopped
     ports:
-      - "8000:8000"
-    networks:
-      - irs_net
+      - "8001:8000"  # Different port than lightrag
     environment:
-      - MODEL_DIR=/app/models
+      - MODEL_NAME=meta-llama/Meta-Llama-3-8B-Instruct  # Or your preferred model
+      - DEVICE=cuda  # Use GPU
+      - MAX_LENGTH=512
+      - TEMPERATURE=0.7
+    volumes:
+      - ./cache/huggingface:/root/.cache/huggingface  # Cache models
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
               count: 1
-              capabilities: [ gpu ]
+              capabilities: [gpu]
+    networks:
+      - irs_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  # LightRAG API Service
+  lightrag:
+    image: lightrag/lightrag:latest
+    container_name: lightrag
+    restart: unless-stopped
+    ports:
+      - "8000:8000" # REST API
+    environment:
+      - LIGHTRAG_MODEL_NAME=all-MiniLM-L6-v2 # Default embedding model
+      - LIGHTRAG_EMBEDDING_DIM=384
+      - LIGHTRAG_MAX_CHUNK_SIZE=512
+      - LIGHTRAG_OVERLAP=50
     volumes:
-      - ./packages/llm/src/:/app/src
+      - ./data/lightrag:/app/data # Persistent storage for vector store
+    networks:
+      - irs_net
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '2'
+
+  # Document Processing Service
+  doc-processor:
+    build:
+      context: packages/llm
+      dockerfile: Dockerfile
+    container_name: doc-processor
+    restart: unless-stopped
+    volumes:
+      - ./packages/llm/data/documents:/app/documents
+    environment:
+      - LIGHTRAG_API_URL=http://lightrag:8000
+      - PROCESSING_BATCH_SIZE=10
+    networks:
+      - irs_net
+    depends_on:
+      lightrag:
+        condition: service_healthy
+
+  # Optional: Web UI
+  lightrag-ui:
+    image: lightrag/ui:latest
+    container_name: lightrag-ui
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    networks:
+      - irs_net
+    depends_on:
+      - lightrag
+
+  # Health check and monitoring
+  healthcheck:
+    image: nicolaka/netshoot
+    container_name: healthcheck
+    command: |
+      /bin/sh -c "while true; do
+        curl -f http://lightrag:8000/health || exit 1
+        sleep 30
+      done"
+    depends_on:
+      - lightrag
+    networks:
+      - irs_net
+
+# Network configuration
 networks:
   irs_net:
+    driver: bridge
+
+# Volumes for persistent data
+volumes:
+  lightrag_data:
+    driver: local
+  document_store:
+    driver: local

@@ -99,6 +99,9 @@ Thumbs.db
 *.shx
 *.xlsx
 
+# data
+**/data
+
 # ---- SST ----
 .sst/
 
